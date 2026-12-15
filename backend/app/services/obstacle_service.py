@@ -134,7 +134,7 @@ def get_verified_obstacles():
 
 def create_obstacle(
     obstacle: ObstacleCreate,
-    created_by: int | None = None,
+    created_by: int,
 ):
 
     severity = determine_severity(obstacle.type)

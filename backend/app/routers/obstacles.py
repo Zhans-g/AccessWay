@@ -6,6 +6,7 @@ from fastapi import (
     status,
 )
 
+from app.core.dependencies import CurrentUser
 from app.schemas.obstacle import (
     NearbyObstacleResponse,
     ObstacleCreate,
@@ -30,7 +31,6 @@ router = APIRouter(
     response_model=list[ObstacleResponse],
 )
 def list_obstacles():
-
     return get_all_obstacles()
 
 
@@ -43,7 +43,6 @@ def nearby_obstacles(
     longitude: float = Query(..., ge=-180, le=180),
     radius: float = Query(500, gt=0, le=5000),
 ):
-
     return get_nearby_obstacles(
         latitude=latitude,
         longitude=longitude,
@@ -58,7 +57,6 @@ def nearby_obstacles(
 def obstacle_details(
     obstacle_id: int = Path(..., gt=0),
 ):
-
     obstacle = get_obstacle_by_id(obstacle_id)
 
     if obstacle is None:
@@ -80,10 +78,13 @@ def obstacle_details(
 )
 def report_obstacle(
     request: ObstacleCreate,
+    current_user: CurrentUser,
 ):
-
     try:
-        return create_obstacle(request)
+        return create_obstacle(
+            obstacle=request,
+            created_by=current_user["id"],
+        )
 
     except DuplicateObstacleError as error:
         raise HTTPException(
@@ -91,6 +92,6 @@ def report_obstacle(
             detail={
                 "code": "DUPLICATE_OBSTACLE",
                 "message": str(error),
-                "existing_obstacle_id": (error.obstacle_id),
+                "existing_obstacle_id": error.obstacle_id,
             },
         ) from error
