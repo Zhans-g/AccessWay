@@ -5,6 +5,7 @@ from app.config import settings
 from app.database import get_connection
 from app.routers import (
     auth,
+    confirmations,
     obstacles,
     places,
     routes,
@@ -21,6 +22,7 @@ app = FastAPI(
 app.include_router(auth.router)
 app.include_router(users.router)
 app.include_router(obstacles.router)
+app.include_router(confirmations.router)
 app.include_router(places.router)
 app.include_router(routes.router)
 
