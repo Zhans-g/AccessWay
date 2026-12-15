@@ -1,21 +1,18 @@
-
 from fastapi import APIRouter, HTTPException
 
 from app.schemas.route import (
-    RouteRequest,
-    RoutePoints,
-    RouteResponse,
-    RouteComparisonResponse,
     GraphInfoResponse,
+    RouteComparisonResponse,
+    RoutePoints,
+    RouteRequest,
+    RouteResponse,
 )
-
 from app.services.route_service import (
     RoutingError,
     calculate_single_route,
     compare_routes,
     get_graph_info,
 )
-
 
 router = APIRouter(
     prefix="/api/v1/routes",
@@ -30,13 +27,9 @@ router = APIRouter(
 def calculate(request: RouteRequest):
 
     try:
-
-        return calculate_single_route(
-            request
-        )
+        return calculate_single_route(request)
 
     except RoutingError as error:
-
         raise HTTPException(
             status_code=error.status_code,
             detail={

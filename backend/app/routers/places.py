@@ -1,20 +1,19 @@
+from typing import Annotated
 
 from fastapi import APIRouter, HTTPException, Query
 
 from app.schemas.place import (
     AccessibilityStatus,
-    PlaceResponse,
     NearbyPlaceResponse,
     PlaceAlternativesResponse,
+    PlaceResponse,
 )
-
 from app.services.place_service import (
     get_all_places,
-    get_place_by_id,
     get_nearby_places,
     get_place_alternatives,
+    get_place_by_id,
 )
-
 
 router = APIRouter(
     prefix="/api/v1/places",
@@ -39,7 +38,7 @@ def nearby_places(
     longitude: float = Query(..., ge=-180, le=180),
     radius: float = Query(500, gt=0, le=5000),
     category: str | None = Query(None),
-    accessibility_status: AccessibilityStatus | None = Query(None),
+    accessibility_status: Annotated[AccessibilityStatus | None, Query()] = None,
 ):
     return get_nearby_places(
         latitude=latitude,

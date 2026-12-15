@@ -1,8 +1,6 @@
-
 import networkx as nx
 
 from app.routing.route_engine import calculate_route
-
 
 TEST_CASES = [
     {
@@ -46,16 +44,11 @@ TEST_CASES = [
 def main():
 
     for test in TEST_CASES:
-
         print("\n" + "=" * 60)
         print(test["name"])
         print("=" * 60)
 
-        points = {
-            key: value
-            for key, value in test.items()
-            if key != "name"
-        }
+        points = {key: value for key, value in test.items() if key != "name"}
 
         results = {}
 
@@ -63,9 +56,7 @@ def main():
             "shortest",
             "accessible",
         ]:
-
             try:
-
                 result = calculate_route(
                     **points,
                     route_type=route_type,
@@ -85,38 +76,24 @@ def main():
                 )
                 print(
                     "Duration:",
-                    result[
-                        "estimated_duration_minutes"
-                    ],
+                    result["estimated_duration_minutes"],
                     "min",
                 )
 
             except nx.NetworkXNoPath:
-
-                print(
-                    f"\n{route_type.upper()}: "
-                    "No route found"
-                )
+                print(f"\n{route_type.upper()}: No route found")
 
             except ValueError as error:
-
                 print(
                     f"\n{route_type.upper()}:",
                     str(error),
                 )
 
-        if (
-            "shortest" in results
-            and "accessible" in results
-        ):
-
+        if "shortest" in results and "accessible" in results:
             shortest = results["shortest"]
             accessible = results["accessible"]
 
-            difference = (
-                accessible["distance_meters"]
-                - shortest["distance_meters"]
-            )
+            difference = accessible["distance_meters"] - shortest["distance_meters"]
 
             print("\nCOMPARISON")
 
@@ -128,8 +105,7 @@ def main():
 
             print(
                 "Same geometry:",
-                shortest["coordinates"]
-                == accessible["coordinates"],
+                shortest["coordinates"] == accessible["coordinates"],
             )
 
 

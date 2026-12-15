@@ -1,11 +1,9 @@
-
 from app.database import get_connection
 
 
 def get_all_places():
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("""
                 SELECT
                     id,
                     name,
@@ -19,13 +17,13 @@ def get_all_places():
                 ORDER BY id;
             """)
 
-            return cur.fetchall()
+        return cur.fetchall()
 
 
 def get_place_by_id(place_id: int):
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
                 SELECT
                     id,
                     name,
@@ -37,9 +35,11 @@ def get_place_by_id(place_id: int):
                     created_at
                 FROM places
                 WHERE id = %s;
-            """, (place_id,))
+            """,
+            (place_id,),
+        )
 
-            return cur.fetchone()
+        return cur.fetchone()
 
 
 def get_nearby_places(
@@ -49,9 +49,9 @@ def get_nearby_places(
     category: str | None = None,
     accessibility_status: str | None = None,
 ):
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
                 WITH user_location AS (
                     SELECT ST_SetSRID(
                         ST_MakePoint(%s, %s),
@@ -90,7 +90,8 @@ def get_nearby_places(
                     OR p.accessibility_status::text = %s
                 )
                 ORDER BY distance_meters, p.id;
-            """, (
+            """,
+            (
                 longitude,
                 latitude,
                 radius,
@@ -98,9 +99,10 @@ def get_nearby_places(
                 category,
                 accessibility_status,
                 accessibility_status,
-            ))
+            ),
+        )
 
-            return cur.fetchall()
+        return cur.fetchall()
 
 
 def get_place_alternatives(
@@ -108,9 +110,9 @@ def get_place_alternatives(
     radius: float = 500,
     limit: int = 3,
 ):
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-            cur.execute("""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
                 SELECT
                     id,
                     name,
@@ -122,14 +124,17 @@ def get_place_alternatives(
                     created_at
                 FROM places
                 WHERE id = %s;
-            """, (place_id,))
+            """,
+            (place_id,),
+        )
 
-            destination = cur.fetchone()
+        destination = cur.fetchone()
 
-            if destination is None:
-                return None
+        if destination is None:
+            return None
 
-            cur.execute("""
+        cur.execute(
+            """
                 SELECT
                     p.id,
                     p.name,
@@ -158,11 +163,13 @@ def get_place_alternatives(
                     )
                 ORDER BY distance_meters, p.id
                 LIMIT %s;
-            """, (place_id, radius, limit))
+            """,
+            (place_id, radius, limit),
+        )
 
-            alternatives = cur.fetchall()
+        alternatives = cur.fetchall()
 
-            return {
-                "destination": destination,
-                "alternatives": alternatives,
-            }
+        return {
+            "destination": destination,
+            "alternatives": alternatives,
+        }

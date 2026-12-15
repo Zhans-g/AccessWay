@@ -1,4 +1,3 @@
-
 import networkx as nx
 
 
@@ -7,35 +6,22 @@ def tag_values(value):
         return set()
 
     if isinstance(value, (list, tuple, set)):
-        return {
-            str(item).lower()
-            for item in value
-        }
+        return {str(item).lower() for item in value}
 
     return {str(value).lower()}
 
 
 def calculate_accessibility_factor(edge):
 
-    highway = tag_values(
-        edge.get("highway")
-    )
+    highway = tag_values(edge.get("highway"))
 
-    wheelchair = tag_values(
-        edge.get("wheelchair")
-    )
+    wheelchair = tag_values(edge.get("wheelchair"))
 
-    surface = tag_values(
-        edge.get("surface")
-    )
+    surface = tag_values(edge.get("surface"))
 
-    smoothness = tag_values(
-        edge.get("smoothness")
-    )
+    smoothness = tag_values(edge.get("smoothness"))
 
-    kerb = tag_values(
-        edge.get("kerb")
-    )
+    kerb = tag_values(edge.get("kerb"))
 
     factor = 1.0
 
@@ -48,12 +34,14 @@ def calculate_accessibility_factor(edge):
         return None
 
     # Extremely poor surface
-    if smoothness.intersection({
-        "very_bad",
-        "horrible",
-        "very_horrible",
-        "impassable",
-    }):
+    if smoothness.intersection(
+        {
+            "very_bad",
+            "horrible",
+            "very_horrible",
+            "impassable",
+        }
+    ):
         return None
 
     # Limited wheelchair accessibility
@@ -61,21 +49,25 @@ def calculate_accessibility_factor(edge):
         factor = max(factor, 3.0)
 
     # Difficult surfaces
-    if surface.intersection({
-        "gravel",
-        "sand",
-        "ground",
-        "dirt",
-        "mud",
-        "cobblestone",
-        "unpaved",
-    }):
+    if surface.intersection(
+        {
+            "gravel",
+            "sand",
+            "ground",
+            "dirt",
+            "mud",
+            "cobblestone",
+            "unpaved",
+        }
+    ):
         factor = max(factor, 2.0)
 
-    if smoothness.intersection({
-        "bad",
-        "intermediate",
-    }):
+    if smoothness.intersection(
+        {
+            "bad",
+            "intermediate",
+        }
+    ):
         factor = max(factor, 2.0)
 
     # Raised curb
@@ -95,16 +87,11 @@ def build_accessible_graph(
 
     penalized_count = 0
 
-    for u, v, key, edge in (
-        accessible_graph.edges(
-            keys=True,
-            data=True,
-        )
+    for u, v, key, edge in accessible_graph.edges(
+        keys=True,
+        data=True,
     ):
-
-        factor = (
-            calculate_accessibility_factor(edge)
-        )
+        factor = calculate_accessibility_factor(edge)
 
         if factor is None:
             blocked_edges.append((u, v, key))
@@ -114,16 +101,12 @@ def build_accessible_graph(
 
         edge["accessibility_factor"] = factor
 
-        edge["accessibility_cost"] = (
-            length * factor
-        )
+        edge["accessibility_cost"] = length * factor
 
         if factor > 1:
             penalized_count += 1
 
-    accessible_graph.remove_edges_from(
-        blocked_edges
-    )
+    accessible_graph.remove_edges_from(blocked_edges)
 
     print(
         "OSM blocked edges:",

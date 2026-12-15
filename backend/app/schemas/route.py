@@ -1,8 +1,6 @@
-
 from typing import Literal
 
 from pydantic import BaseModel, Field
-
 
 RouteType = Literal[
     "shortest",
@@ -11,37 +9,25 @@ RouteType = Literal[
 
 
 class RoutePoints(BaseModel):
+    start_latitude: float = Field(..., ge=-90, le=90)
 
-    start_latitude: float = Field(
-        ..., ge=-90, le=90
-    )
+    start_longitude: float = Field(..., ge=-180, le=180)
 
-    start_longitude: float = Field(
-        ..., ge=-180, le=180
-    )
+    end_latitude: float = Field(..., ge=-90, le=90)
 
-    end_latitude: float = Field(
-        ..., ge=-90, le=90
-    )
-
-    end_longitude: float = Field(
-        ..., ge=-180, le=180
-    )
+    end_longitude: float = Field(..., ge=-180, le=180)
 
 
 class RouteRequest(RoutePoints):
-
     route_type: RouteType = "accessible"
 
 
 class Coordinate(BaseModel):
-
     latitude: float
     longitude: float
 
 
 class ObstacleMappingResponse(BaseModel):
-
     obstacle_id: int
     type: str
     severity: str
@@ -51,7 +37,6 @@ class ObstacleMappingResponse(BaseModel):
 
 
 class RouteResponse(BaseModel):
-
     algorithm: str
     route_type: RouteType
 
@@ -70,21 +55,17 @@ class RouteResponse(BaseModel):
 
     coordinates: list[Coordinate]
 
-    obstacle_mapping: list[
-        ObstacleMappingResponse
-    ]
+    obstacle_mapping: list[ObstacleMappingResponse]
 
     accessibility_guaranteed: bool
 
 
 class RouteError(BaseModel):
-
     code: str
     message: str
 
 
 class RouteComparisonResponse(BaseModel):
-
     shortest: RouteResponse | None = None
 
     accessible: RouteResponse | None = None
@@ -101,7 +82,6 @@ class RouteComparisonResponse(BaseModel):
 
 
 class GraphInfoResponse(BaseModel):
-
     graph_type: str
     nodes: int
     edges: int

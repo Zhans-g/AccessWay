@@ -1,8 +1,6 @@
-
 from fastapi.testclient import TestClient
 
 from app.main import app
-
 
 client = TestClient(app)
 
@@ -25,9 +23,7 @@ BLOCKED_POINTS = {
 
 def test_graph_info():
 
-    response = client.get(
-        "/api/v1/routes/graph/info"
-    )
+    response = client.get("/api/v1/routes/graph/info")
 
     assert response.status_code == 200
 
@@ -76,13 +72,9 @@ def test_accessible_route_api():
 
     assert data["distance_meters"] > 0
 
-    assert data["route_cost"] >= (
-        data["distance_meters"]
-    )
+    assert data["route_cost"] >= (data["distance_meters"])
 
-    assert data[
-        "accessibility_guaranteed"
-    ] is False
+    assert data["accessibility_guaranteed"] is False
 
 
 def test_no_accessible_route_api():
@@ -97,9 +89,7 @@ def test_no_accessible_route_api():
 
     assert response.status_code == 404
 
-    assert response.json()["detail"]["code"] == (
-        "NO_ACCESSIBLE_ROUTE"
-    )
+    assert response.json()["detail"]["code"] == ("NO_ACCESSIBLE_ROUTE")
 
 
 def test_compare_routes_api():
@@ -116,9 +106,7 @@ def test_compare_routes_api():
     assert data["shortest"] is not None
     assert data["accessible"] is not None
 
-    assert data[
-        "distance_difference_meters"
-    ] >= 0
+    assert data["distance_difference_meters"] >= 0
 
 
 def test_compare_with_blocked_route():
@@ -135,9 +123,7 @@ def test_compare_with_blocked_route():
     assert data["shortest"] is not None
     assert data["accessible"] is None
 
-    assert data["accessible_error"]["code"] == (
-        "NO_ACCESSIBLE_ROUTE"
-    )
+    assert data["accessible_error"]["code"] == ("NO_ACCESSIBLE_ROUTE")
 
 
 def test_invalid_latitude():

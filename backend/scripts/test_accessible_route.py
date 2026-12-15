@@ -1,4 +1,3 @@
-
 import json
 
 import networkx as nx
@@ -23,20 +22,17 @@ def main():
         "shortest",
         "accessible",
     ]:
-
         print("\n" + "=" * 50)
         print(route_type.upper(), "ROUTE")
         print("=" * 50)
 
         try:
-
             result = calculate_route(
                 **points,
                 route_type=route_type,
             )
 
         except nx.NetworkXNoPath:
-
             print("No route found")
             continue
 
@@ -55,9 +51,7 @@ def main():
 
         print(
             "Duration:",
-            result[
-                "estimated_duration_minutes"
-            ],
+            result["estimated_duration_minutes"],
             "minutes",
         )
 
@@ -72,26 +66,20 @@ def main():
         )
 
         if route_type == "accessible":
-
             print("\nObstacle mapping:")
 
-            print(json.dumps(
-                result["obstacle_mapping"],
-                indent=2,
-            ))
+            print(
+                json.dumps(
+                    result["obstacle_mapping"],
+                    indent=2,
+                )
+            )
 
-    if (
-        "shortest" in results
-        and "accessible" in results
-    ):
-
+    if "shortest" in results and "accessible" in results:
         shortest = results["shortest"]
         accessible = results["accessible"]
 
-        difference = (
-            accessible["distance_meters"]
-            - shortest["distance_meters"]
-        )
+        difference = accessible["distance_meters"] - shortest["distance_meters"]
 
         print("\n" + "=" * 50)
         print("COMPARISON")
@@ -117,8 +105,7 @@ def main():
 
         print(
             "Same geometry:",
-            shortest["coordinates"]
-            == accessible["coordinates"],
+            shortest["coordinates"] == accessible["coordinates"],
         )
 
 

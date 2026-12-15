@@ -1,20 +1,16 @@
-
 import networkx as nx
 
 from app.routing.graph_loader import get_graph
-
 from app.routing.route_engine import (
     calculate_route,
 )
-
 from app.schemas.route import (
-    RouteRequest,
     RoutePoints,
+    RouteRequest,
 )
 
 
 class RoutingError(Exception):
-
     def __init__(
         self,
         code: str,
@@ -34,15 +30,10 @@ def calculate_single_route(
 ):
 
     try:
-
-        return calculate_route(
-            **request.model_dump()
-        )
+        return calculate_route(**request.model_dump())
 
     except nx.NetworkXNoPath as error:
-
         if request.route_type == "accessible":
-
             raise RoutingError(
                 code="NO_ACCESSIBLE_ROUTE",
                 message=(
@@ -55,25 +46,17 @@ def calculate_single_route(
 
         raise RoutingError(
             code="NO_ROUTE",
-            message=(
-                "No route found between "
-                "the selected locations."
-            ),
+            message=("No route found between the selected locations."),
             status_code=404,
         ) from error
 
     except nx.NodeNotFound as error:
-
         raise RoutingError(
             code="NODE_NOT_FOUND",
-            message=(
-                "Selected location is not "
-                "connected to the routing graph."
-            ),
+            message=("Selected location is not connected to the routing graph."),
         ) from error
 
     except ValueError as error:
-
         raise RoutingError(
             code="INVALID_ROUTE_POINTS",
             message=str(error),
@@ -96,20 +79,15 @@ def compare_routes(points: RoutePoints):
         "shortest",
         "accessible",
     ]:
-
         request = RouteRequest(
             **points.model_dump(),
             route_type=route_type,
         )
 
         try:
-
-            result[route_type] = (
-                calculate_single_route(request)
-            )
+            result[route_type] = calculate_single_route(request)
 
         except RoutingError as error:
-
             result[f"{route_type}_error"] = {
                 "code": error.code,
                 "message": error.message,
@@ -120,31 +98,18 @@ def compare_routes(points: RoutePoints):
     accessible = result["accessible"]
 
     if shortest and accessible:
-
-        result[
-            "distance_difference_meters"
-        ] = round(
-            accessible["distance_meters"]
-            - shortest["distance_meters"],
+        result["distance_difference_meters"] = round(
+            accessible["distance_meters"] - shortest["distance_meters"],
             2,
         )
 
-        result[
-            "duration_difference_minutes"
-        ] = round(
-            accessible[
-                "estimated_duration_minutes"
-            ]
-            - shortest[
-                "estimated_duration_minutes"
-            ],
+        result["duration_difference_minutes"] = round(
+            accessible["estimated_duration_minutes"]
+            - shortest["estimated_duration_minutes"],
             2,
         )
 
-        result["same_geometry"] = (
-            shortest["coordinates"]
-            == accessible["coordinates"]
-        )
+        result["same_geometry"] = shortest["coordinates"] == accessible["coordinates"]
 
     return result
 

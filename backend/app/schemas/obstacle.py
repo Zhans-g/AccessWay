@@ -1,9 +1,7 @@
-
 from datetime import datetime
 from typing import Literal
 
-from pydantic import BaseModel, Field, ConfigDict
-
+from pydantic import BaseModel, ConfigDict, Field
 
 ObstacleType = Literal[
     "stairs",
@@ -37,18 +35,13 @@ ObstacleStatus = Literal[
 
 
 class ObstacleCreate(BaseModel):
-
     model_config = ConfigDict(extra="forbid")
 
     type: ObstacleType
 
-    latitude: float = Field(
-        ..., ge=-90, le=90
-    )
+    latitude: float = Field(..., ge=-90, le=90)
 
-    longitude: float = Field(
-        ..., ge=-180, le=180
-    )
+    longitude: float = Field(..., ge=-180, le=180)
 
     description: str | None = Field(
         default=None,
@@ -57,7 +50,6 @@ class ObstacleCreate(BaseModel):
 
 
 class ObstacleResponse(BaseModel):
-
     id: int
 
     type: ObstacleType
@@ -82,5 +74,4 @@ class ObstacleResponse(BaseModel):
 
 
 class NearbyObstacleResponse(ObstacleResponse):
-
     distance_meters: float

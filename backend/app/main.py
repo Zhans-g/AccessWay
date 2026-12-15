@@ -3,15 +3,23 @@ from fastapi import FastAPI, HTTPException
 
 from app.config import settings
 from app.database import get_connection
-from app.routers import obstacles, places, routes
-
+from app.routers import (
+    auth,
+    obstacles,
+    places,
+    routes,
+    users,
+)
 
 app = FastAPI(
     title=settings.app_name,
     version=settings.app_version,
-    description="Backend API for accessible pedestrian navigation.",
+    description=("Backend API for accessible pedestrian navigation."),
 )
 
+
+app.include_router(auth.router)
+app.include_router(users.router)
 app.include_router(obstacles.router)
 app.include_router(places.router)
 app.include_router(routes.router)
@@ -19,6 +27,7 @@ app.include_router(routes.router)
 
 @app.get("/")
 def root():
+
     return {
         "message": "Welcome to AccessWay API",
         "version": settings.app_version,
@@ -28,6 +37,7 @@ def root():
 
 @app.get("/health")
 def health():
+
     return {
         "status": "healthy",
         "service": "AccessWay Backend",
@@ -36,17 +46,17 @@ def health():
 
 @app.get("/health/database")
 def database_health():
+
     try:
-        with get_connection() as conn:
-            with conn.cursor() as cur:
-                cur.execute("""
+        with get_connection() as conn, conn.cursor() as cur:
+            cur.execute("""
                     SELECT
                         current_database() AS database,
                         current_user AS db_user,
                         PostGIS_Version() AS postgis
                 """)
 
-                result = cur.fetchone()
+            result = cur.fetchone()
 
         return {
             "status": "connected",

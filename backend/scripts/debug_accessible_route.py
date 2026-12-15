@@ -1,15 +1,12 @@
-
 import json
 
 import networkx as nx
 import osmnx as ox
 
-from app.routing.graph_loader import get_graph
-
 from app.routing.accessibility import (
     build_accessible_graph,
 )
-
+from app.routing.graph_loader import get_graph
 from app.routing.obstacle_mapper import (
     apply_database_obstacles,
 )
@@ -48,7 +45,6 @@ def check_graph(name, graph, start, end):
     )
 
     if has_path:
-
         distance = nx.dijkstra_path_length(
             graph,
             start,
@@ -88,9 +84,7 @@ def main():
     )
 
     # Stage 2: OpenStreetMap restrictions
-    osm_graph = build_accessible_graph(
-        base_graph
-    )
+    osm_graph = build_accessible_graph(base_graph)
 
     check_graph(
         "OSM ACCESSIBILITY GRAPH",
@@ -100,11 +94,7 @@ def main():
     )
 
     # Stage 3: PostgreSQL restrictions
-    final_graph, mapping = (
-        apply_database_obstacles(
-            osm_graph.copy()
-        )
-    )
+    final_graph, mapping = apply_database_obstacles(osm_graph.copy())
 
     check_graph(
         "OSM + DATABASE GRAPH",
@@ -117,9 +107,7 @@ def main():
     print("OBSTACLE MAPPING")
     print("=" * 50)
 
-    print(
-        json.dumps(mapping, indent=2)
-    )
+    print(json.dumps(mapping, indent=2))
 
 
 if __name__ == "__main__":

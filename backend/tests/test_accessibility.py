@@ -1,4 +1,3 @@
-
 import networkx as nx
 import pytest
 
@@ -14,32 +13,37 @@ def create_test_graph():
 
     # Short route with stairs
     graph.add_edge(
-        "A", "B",
+        "A",
+        "B",
         length=100.0,
         highway="footway",
     )
 
     graph.add_edge(
-        "B", "C",
+        "B",
+        "C",
         length=100.0,
         highway="steps",
     )
 
     # Longer alternative route
     graph.add_edge(
-        "A", "D",
+        "A",
+        "D",
         length=100.0,
         highway="footway",
     )
 
     graph.add_edge(
-        "D", "E",
+        "D",
+        "E",
         length=150.0,
         highway="footway",
     )
 
     graph.add_edge(
-        "E", "C",
+        "E",
+        "C",
         length=100.0,
         highway="footway",
     )
@@ -54,9 +58,7 @@ def test_normal_path():
         "surface": "asphalt",
     }
 
-    assert calculate_accessibility_factor(
-        edge
-    ) == 1.0
+    assert calculate_accessibility_factor(edge) == 1.0
 
 
 def test_stairs_are_blocked():
@@ -65,9 +67,7 @@ def test_stairs_are_blocked():
         "highway": "steps",
     }
 
-    assert calculate_accessibility_factor(
-        edge
-    ) is None
+    assert calculate_accessibility_factor(edge) is None
 
 
 def test_wheelchair_no_is_blocked():
@@ -77,9 +77,7 @@ def test_wheelchair_no_is_blocked():
         "wheelchair": "no",
     }
 
-    assert calculate_accessibility_factor(
-        edge
-    ) is None
+    assert calculate_accessibility_factor(edge) is None
 
 
 def test_gravel_penalty():
@@ -89,9 +87,7 @@ def test_gravel_penalty():
         "surface": "gravel",
     }
 
-    assert calculate_accessibility_factor(
-        edge
-    ) == 2.0
+    assert calculate_accessibility_factor(edge) == 2.0
 
 
 def test_raised_curb_penalty():
@@ -101,9 +97,7 @@ def test_raised_curb_penalty():
         "kerb": "raised",
     }
 
-    assert calculate_accessibility_factor(
-        edge
-    ) == 3.0
+    assert calculate_accessibility_factor(edge) == 3.0
 
 
 def test_shortest_route():
@@ -124,9 +118,7 @@ def test_accessible_route_avoids_stairs():
 
     graph = create_test_graph()
 
-    accessible = build_accessible_graph(
-        graph
-    )
+    accessible = build_accessible_graph(graph)
 
     route = nx.dijkstra_path(
         accessible,
@@ -151,9 +143,7 @@ def test_original_graph_not_modified():
 
     graph = create_test_graph()
 
-    accessible = build_accessible_graph(
-        graph
-    )
+    accessible = build_accessible_graph(graph)
 
     assert graph.has_edge("B", "C")
 
@@ -165,17 +155,15 @@ def test_no_accessible_route():
     graph = nx.MultiDiGraph()
 
     graph.add_edge(
-        "A", "B",
+        "A",
+        "B",
         length=100.0,
         highway="steps",
     )
 
-    accessible = build_accessible_graph(
-        graph
-    )
+    accessible = build_accessible_graph(graph)
 
     with pytest.raises(nx.NetworkXNoPath):
-
         nx.dijkstra_path(
             accessible,
             "A",

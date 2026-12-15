@@ -1,12 +1,8 @@
-
 from app.database import get_connection
-
 from app.schemas.obstacle import ObstacleCreate
-
 from app.services.obstacle_rules import (
     determine_severity,
 )
-
 
 DUPLICATE_RADIUS_METERS = 15.0
 
@@ -28,42 +24,38 @@ OBSTACLE_COLUMNS = """
 
 
 class DuplicateObstacleError(Exception):
-
     def __init__(self, obstacle_id: int):
 
         self.obstacle_id = obstacle_id
 
-        super().__init__(
-            "A similar obstacle already exists nearby."
-        )
+        super().__init__("A similar obstacle already exists nearby.")
 
 
 def get_all_obstacles():
 
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-
-            cur.execute(f"""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(f"""
                 SELECT {OBSTACLE_COLUMNS}
                 FROM obstacles
                 ORDER BY id;
             """)
 
-            return cur.fetchall()
+        return cur.fetchall()
 
 
 def get_obstacle_by_id(obstacle_id: int):
 
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-
-            cur.execute(f"""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            f"""
                 SELECT {OBSTACLE_COLUMNS}
                 FROM obstacles
                 WHERE id = %s;
-            """, (obstacle_id,))
+            """,
+            (obstacle_id,),
+        )
 
-            return cur.fetchone()
+        return cur.fetchone()
 
 
 def get_nearby_obstacles(
@@ -72,10 +64,9 @@ def get_nearby_obstacles(
     radius: float,
 ):
 
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-
-            cur.execute("""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute(
+            """
                 WITH user_location AS (
                     SELECT ST_SetSRID(
                         ST_MakePoint(%s, %s),
@@ -112,17 +103,17 @@ def get_nearby_obstacles(
                     %s
                 )
                 ORDER BY distance_meters;
-            """, (longitude, latitude, radius))
+            """,
+            (longitude, latitude, radius),
+        )
 
-            return cur.fetchall()
+        return cur.fetchall()
 
 
 def get_verified_obstacles():
 
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-
-            cur.execute("""
+    with get_connection() as conn, conn.cursor() as cur:
+        cur.execute("""
                 SELECT
                     id,
                     type,
@@ -138,7 +129,7 @@ def get_verified_obstacles():
                 ORDER BY id;
             """)
 
-            return cur.fetchall()
+        return cur.fetchall()
 
 
 def create_obstacle(
@@ -146,21 +137,18 @@ def create_obstacle(
     created_by: int | None = None,
 ):
 
-    severity = determine_severity(
-        obstacle.type
-    )
+    severity = determine_severity(obstacle.type)
 
-    with get_connection() as conn:
-        with conn.cursor() as cur:
-
-            # Serialize obstacle creation to avoid
-            # concurrent duplicate inserts.
-            cur.execute("""
+    with get_connection() as conn, conn.cursor() as cur:
+        # Serialize obstacle creation to avoid
+        # concurrent duplicate inserts.
+        cur.execute("""
                 SELECT pg_advisory_xact_lock(74001);
             """)
 
-            # Search for possible duplicates.
-            cur.execute("""
+        # Search for possible duplicates.
+        cur.execute(
+            """
                 WITH new_location AS (
                     SELECT ST_SetSRID(
                         ST_MakePoint(%s, %s),
@@ -185,23 +173,23 @@ def create_obstacle(
                     n.point
                 )
                 LIMIT 1;
-            """, (
+            """,
+            (
                 obstacle.longitude,
                 obstacle.latitude,
                 obstacle.type,
                 DUPLICATE_RADIUS_METERS,
-            ))
+            ),
+        )
 
-            duplicate = cur.fetchone()
+        duplicate = cur.fetchone()
 
-            if duplicate is not None:
+        if duplicate is not None:
+            raise DuplicateObstacleError(duplicate["id"])
 
-                raise DuplicateObstacleError(
-                    duplicate["id"]
-                )
-
-            # Insert a new pending obstacle.
-            cur.execute(f"""
+        # Insert a new pending obstacle.
+        cur.execute(
+            f"""
                 INSERT INTO obstacles (
                     location,
                     type,
@@ -222,13 +210,15 @@ def create_obstacle(
                     %s
                 )
                 RETURNING {OBSTACLE_COLUMNS};
-            """, (
+            """,
+            (
                 obstacle.longitude,
                 obstacle.latitude,
                 obstacle.type,
                 severity,
                 obstacle.description,
                 created_by,
-            ))
+            ),
+        )
 
-            return cur.fetchone()
+        return cur.fetchone()

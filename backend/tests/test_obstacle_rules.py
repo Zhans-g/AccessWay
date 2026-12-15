@@ -1,10 +1,7 @@
-
 import pytest
-
 from pydantic import ValidationError
 
 from app.schemas.obstacle import ObstacleCreate
-
 from app.services.obstacle_rules import (
     determine_severity,
 )
@@ -32,9 +29,7 @@ def test_severity_classification(
     expected,
 ):
 
-    assert determine_severity(
-        obstacle_type
-    ) == expected
+    assert determine_severity(obstacle_type) == expected
 
 
 def test_valid_obstacle():
@@ -51,7 +46,6 @@ def test_valid_obstacle():
 def test_invalid_obstacle_type():
 
     with pytest.raises(ValidationError):
-
         ObstacleCreate(
             type="invalid",
             latitude=43.259,
@@ -62,7 +56,6 @@ def test_invalid_obstacle_type():
 def test_invalid_latitude():
 
     with pytest.raises(ValidationError):
-
         ObstacleCreate(
             type="stairs",
             latitude=150,
@@ -73,7 +66,6 @@ def test_invalid_latitude():
 def test_invalid_longitude():
 
     with pytest.raises(ValidationError):
-
         ObstacleCreate(
             type="stairs",
             latitude=43.259,
@@ -84,7 +76,6 @@ def test_invalid_longitude():
 def test_client_cannot_set_status():
 
     with pytest.raises(ValidationError):
-
         ObstacleCreate(
             type="stairs",
             latitude=43.259,
@@ -96,7 +87,6 @@ def test_client_cannot_set_status():
 def test_client_cannot_set_severity():
 
     with pytest.raises(ValidationError):
-
         ObstacleCreate(
             type="stairs",
             latitude=43.259,
@@ -108,7 +98,6 @@ def test_client_cannot_set_severity():
 def test_client_cannot_set_author():
 
     with pytest.raises(ValidationError):
-
         ObstacleCreate(
             type="stairs",
             latitude=43.259,
@@ -120,7 +109,6 @@ def test_client_cannot_set_author():
 def test_description_length():
 
     with pytest.raises(ValidationError):
-
         ObstacleCreate(
             type="stairs",
             latitude=43.259,

@@ -1,26 +1,23 @@
-
 from fastapi import (
     APIRouter,
-    Query,
-    Path,
     HTTPException,
+    Path,
+    Query,
     status,
 )
 
 from app.schemas.obstacle import (
+    NearbyObstacleResponse,
     ObstacleCreate,
     ObstacleResponse,
-    NearbyObstacleResponse,
 )
-
 from app.services.obstacle_service import (
+    DuplicateObstacleError,
+    create_obstacle,
     get_all_obstacles,
     get_nearby_obstacles,
     get_obstacle_by_id,
-    create_obstacle,
-    DuplicateObstacleError,
 )
-
 
 router = APIRouter(
     prefix="/api/v1/obstacles",
@@ -62,12 +59,9 @@ def obstacle_details(
     obstacle_id: int = Path(..., gt=0),
 ):
 
-    obstacle = get_obstacle_by_id(
-        obstacle_id
-    )
+    obstacle = get_obstacle_by_id(obstacle_id)
 
     if obstacle is None:
-
         raise HTTPException(
             status_code=404,
             detail={
@@ -89,18 +83,14 @@ def report_obstacle(
 ):
 
     try:
-
         return create_obstacle(request)
 
     except DuplicateObstacleError as error:
-
         raise HTTPException(
             status_code=409,
             detail={
                 "code": "DUPLICATE_OBSTACLE",
                 "message": str(error),
-                "existing_obstacle_id": (
-                    error.obstacle_id
-                ),
+                "existing_obstacle_id": (error.obstacle_id),
             },
         ) from error

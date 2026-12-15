@@ -1,17 +1,10 @@
-
 from pathlib import Path
 
 import osmnx as ox
 
-
 BASE_DIR = Path(__file__).resolve().parents[1]
 
-GRAPH_PATH = (
-    BASE_DIR
-    / "data"
-    / "graphs"
-    / "almaly_walk.graphml"
-)
+GRAPH_PATH = BASE_DIR / "data" / "graphs" / "almaly_walk.graphml"
 
 CENTER_POINT = (43.2567, 76.9286)
 
@@ -25,9 +18,7 @@ def download_graph():
     )
 
     ox.settings.use_cache = True
-    ox.settings.cache_folder = str(
-        BASE_DIR / "data" / "cache"
-    )
+    ox.settings.cache_folder = str(BASE_DIR / "data" / "cache")
     ox.settings.log_console = True
 
     extra_tags = [
@@ -46,17 +37,11 @@ def download_graph():
     ]
 
     ox.settings.useful_tags_way = list(
-        dict.fromkeys(
-            ox.settings.useful_tags_way
-            + extra_tags
-        )
+        dict.fromkeys(ox.settings.useful_tags_way + extra_tags)
     )
 
     ox.settings.useful_tags_node = list(
-        dict.fromkeys(
-            ox.settings.useful_tags_node
-            + ["kerb", "wheelchair", "crossing"]
-        )
+        dict.fromkeys(ox.settings.useful_tags_node + ["kerb", "wheelchair", "crossing"])
     )
 
     print("Downloading pedestrian network...")
